@@ -1,0 +1,21 @@
+﻿* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    width: 240px;
+    height: 282px;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font-family: sans-serif;
+}
+
+canvas {
+    display: block;
+    width: 240px;
+    height: 282px;
+}
