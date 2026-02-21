@@ -12,7 +12,7 @@ const H = 282;
 const isR1 = typeof PluginMessageHandler !== 'undefined';
 
 // === Game State ===
-let gameState = 'aiming'; // aiming, flying, scored, missed
+let gameState = 'title'; // aiming, flying, scored, missed
 let score = 0;
 let attempts = 0;
 
@@ -60,6 +60,35 @@ let ballStart = { x: 30, y: 250 };
 let cupTimer = 0;
 let cupRelocateInterval = 500; // frames (~8 seconds at 60fps)
 
+
+// === Title Screen ===
+function drawTitleScreen() {
+    ctx.fillStyle = '#1a0a2e';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#FFF';
+    for (var i = 0; i < 30; i++) { var sx = (i*97+13)%W; var sy = (i*53+7)%H; ctx.beginPath(); ctx.arc(sx, sy, 1, 0, Math.PI*2); ctx.fill(); }
+    var bx=W/2, by=75;
+    ctx.fillStyle='#FF6B00';
+    ctx.beginPath(); ctx.arc(bx,by,22,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#CC4400'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.arc(bx,by,22,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx-22,by); ctx.lineTo(bx+22,by); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx,by-22); ctx.lineTo(bx,by+22); ctx.stroke();
+    ctx.save();
+    ctx.shadowColor='#FF6B00'; ctx.shadowBlur=15;
+    ctx.fillStyle='#FFF'; ctx.font='bold 22px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Ghost', W/2, 135);
+    ctx.fillText('Basketball', W/2, 160);
+    ctx.restore();
+    ctx.fillStyle='#AAAAFF'; ctx.font='9px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Created by GhostLegacyX', W/2, 195);
+    ctx.fillText('(Jeff Holloway)', W/2, 208);
+    var a=(Math.sin(animFrame*0.08)+1)/2;
+    ctx.fillStyle='rgba(255,255,255,'+(0.4+a*0.6)+')';
+    ctx.font='10px sans-serif';
+    ctx.fillText('Tap or Press to Start', W/2, 250);
+    animFrame++;
+}
 // === Animation ===
 let animFrame = 0;
 let scoreFlash = 0;
@@ -475,6 +504,11 @@ function drawPlayer() {
 
 // === Main game loop ===
 function gameLoop() {
+    if (gameState === 'title') {
+        drawTitleScreen();
+        requestAnimationFrame(gameLoop);
+        return;
+    }
     animFrame++;
     
     // Update cup timer
@@ -523,6 +557,7 @@ window.addEventListener('scrollDown', function() {
 
 // Side button - launch ball (on R1: sideClick event)
 window.addEventListener('sideClick', function() {
+    if (gameState === 'title') { gameState = 'aiming'; return; }
     if (gameState === 'aiming') {
         launchBall();
     } else if (gameState === 'missed' || gameState === 'scored') {
@@ -577,4 +612,13 @@ window.addEventListener('wheel', function(e) {
 // === Initialize game ===
 resetBall();
 relocateCup();
+
+// Title screen handlers
+canvas.addEventListener('click', function() {
+    if (gameState === 'title') { gameState = 'aiming'; }
+});
+canvas.addEventListener('touchstart', function(e) {
+    if (gameState === 'title') { e.preventDefault(); gameState = 'aiming'; }
+});
+
 gameLoop();
